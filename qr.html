@@ -1,0 +1,23 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiket SSAS</title>
+<style>body{font:16px Arial;margin:5%;color:#731322}input,button,a{font:inherit;padding:10px;max-width:90%}article{display:flex;align-items:center;justify-content:space-evenly;background:#f8e5cc;border:1px dashed;width:100mm;max-width:100%;height:55mm;text-align:center;font:italic 17px Georgia;print-color-adjust:exact}strong{font:34px Georgia}svg{width:44%;height:auto}@media print{section{display:none}}</style>
+<section><h1>Tiket Art Discovery</h1><label>Alamat publik situs <input id="url" type="url" placeholder="https://"></label><p>Periksa alamat dan coba pindai sebelum mencetak.</p><a id="link" download="SSAS-QR.svg">Unduh QR SVG</a><button id="printBtn" onclick="print()">Cetak tiket / PDF</button><p id="info"></p></section><article id="ticket"></article>
+<script src="qr-lib.js"></script><script>
+const field=document.getElementById('url')
+function render(){
+ ticket.innerHTML='';link.hidden=printBtn.hidden=true
+ try{
+ const u=new URL(field.value)
+ if(u.protocol!=='https:'||u.username||u.password||u.href.length>200)throw Error()
+ const q=new QR(-1,0);q.addData(u.href);q.make()
+ const n=q.moduleCount+8
+ let path=''
+ q.modules.forEach((row,y)=>row.forEach((dark,x)=>{if(dark)path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}))
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="44mm" height="44mm" viewBox="0 0 '+n+' '+n+'"><rect width="100%" height="100%" fill="white"/><path d="'+path+'"/></svg>'
+ ticket.innerHTML='<div><strong>SSAS</strong><hr>Tiket Masuk<br>Art Discovery</div>'+svg
+ link.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+ link.hidden=printBtn.hidden=false;info.textContent=u.href
+ }catch{info.textContent='Masukkan alamat HTTPS aktif hingga 200 karakter.'}
+}
+if(location.protocol==='https:')field.value=new URL('./',location.href).href
+field.oninput=render;render()
+</script></html>
