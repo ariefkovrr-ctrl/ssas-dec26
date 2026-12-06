@@ -1,5 +1,5 @@
 SSAS Art Discovery
 Ekstrak semua berkas dan buka index.html di peramban modern. Untuk publikasi, ganti seluruh berkas situs statis, termasuk index.html, lalu muat ulang. Buka qr.html di alamat HTTPS aktif untuk mencetak tiket.
 Materi contoh ada di materi.js. Isi audio dengan nama MP3 untuk memakai rekaman. Narasi bawaan memilih suara Indonesia jika tersedia, memakai tempo tenang, dan melanjutkan dari awal kalimat yang dijeda. Perubahan tempo berlaku mulai kalimat berikutnya.
-Jawaban salah dapat dikoreksi tanpa reset. Setelah tiga stempel, buka Misi lalu Buka Kartu Refleksi. Reset hanya untuk pengunjung baru. Progres lama dapat dipulihkan jika masih tersimpan di peramban dan alamat situs yang sama. Penukaran manual.
+Setelah pemeriksaan, satu jawaban salah mengakhiri seluruh misi. Hanya ruang dengan semua jawaban benar yang mendapat stempel. Denah dan Info Karya tetap terbuka. Setelah tiga stempel, buka Misi lalu Buka Kartu Refleksi. Reset hanya untuk pengunjung baru. Progres lama dapat dipulihkan jika masih tersimpan di peramban dan alamat situs yang sama. Penukaran manual.
 Uji logika lokal dengan node uji.cjs. Denah ilustrasi dapat dibuat ulang dengan denah.py.

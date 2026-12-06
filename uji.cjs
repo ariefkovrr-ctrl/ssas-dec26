@@ -8,10 +8,6 @@ for(const order of ['012','021','102','120','201','210']){
  for(const [n,c] of [...order].entries()){
   const i=Number(c)
   mission(i);choose(i,0,D.ruang[i].soal[0][2]);check();assert.equal(count(),n)
-  choose(i,1,1);check();assert.equal(count(),n)
-  assert($('msg').textContent.includes('nomor 2'))
-  s=restore(JSON.parse(localStorage[key]));mapPage();art();mission()
-  assert(correct(i,0));assert.equal(s.room,i)
   choose(i,1,0);check();check();assert.equal(count(),n+1)
  }
  assert($('page').innerHTML.includes('id="openCard"'))
@@ -23,8 +19,20 @@ for(const order of ['012','021','102','120','201','210']){
  $('reset').onclick();assert.equal(count(),0)
  `)
 }
-eval(code+`
-s=restore({answers:[[1,0],[2,1],[]],failed:1,done:[true,false,false],room:1})
-mission();choose(1,1,0);check();assert.equal(count(),2)
-`)
-console.log('PASS: 6 urutan, koreksi, pemulihan, tombol kartu, reset.')
+for(let n=0;n<3;n++){
+ eval(code+`
+ $('reset').onclick()
+ for(let i=0;i<=n;i++){
+ mission(i);choose(i,0,D.ruang[i].soal[0][2]);choose(i,1,i===n?1:0);check()
+ }
+ assert.equal(s.failed,n);assert.equal(count(),n)
+ `)
+ eval(code+`
+ mapPage();art();mission((n+1)%3);choose(n,1,0);check();card();story()
+ assert.equal(s.answers[n][1],1);assert.equal(count(),n)
+ assert($('page').innerHTML.includes(failure))
+ assert(!/Periksa Jawaban|<input|openCard|Lanjut ke ruang/.test($('page').innerHTML))
+ $('reset').onclick();assert.equal(s.failed,null)
+ `)
+}
+console.log('PASS')

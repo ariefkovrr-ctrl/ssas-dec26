@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), key='ssas-discovery'
-const fresh=()=>({answers:[[],[],[]],done:[false,false,false],checked:[false,false,false],room:0,note:''})
+const fresh=()=>({answers:[[],[],[]],done:[false,false,false],checked:[false,false,false],failed:null,room:0,note:''})
 let s=fresh(), voice, paused=false
 function warn(){ $('warning').textContent='Penyimpanan tidak tersedia. Progres hanya bertahan selama halaman terbuka.' }
 // Pulihkan progres pada alamat yang sama, termasuk sesi lama yang terkunci.
@@ -16,6 +16,8 @@ function restore(raw){
   state.checked[i]=Boolean(raw.checked?.[i]||raw.done?.[i]||raw.failed===i)
   state.done[i]=Boolean(raw.done?.[i])&&r.soal.every((q,j)=>q[2]===state.answers[i][j])
  })
+ const failed=state.checked.findIndex((checked,i)=>checked&&!state.done[i])
+ if(failed>=0)state.room=state.failed=failed
  return state
 }
 try{
@@ -102,16 +104,22 @@ function speak(){
 const complete=i=>D.ruang[i].soal.every((q,j)=>Number.isInteger(s.answers[i][j]))
 const correct=(i,j)=>s.answers[i][j]===D.ruang[i].soal[j][2]
 function choose(i,j,k){
- if(s.done[i]||s.room!==i)return
+ if(s.failed!==null||s.done[i]||s.room!==i)return
  s.answers[i][j]=k
  save()
  $('submit').disabled=!complete(i)
- if(s.checked[i]){
-  $('feedback'+j).textContent='Pilihan diubah. Periksa kembali.'
-  $('msg').textContent=''
  }
-}
+const failure='Maaf, ada jawaban yang belum tepat. Misi berakhir di sini, tapi kamu masih bisa lanjut menjelajahi galeri.'
 function mission(i=s.room){
+ if(s.failed!==null){
+  const r=D.ruang[s.failed]
+  show(`<div class="finish"><div class="tag">${r.nama} · ${count()} dari 3 stempel</div>
+   <h1>Misi berakhir</h1>
+   ${r.soal.map(([q,opts],j)=>`<p><b>${j+1}. ${q}</b><br>${opts[s.answers[s.failed][j]]??'—'}</p>`).join('')}
+   ${btn('Kembali ke menu utama','home()',true)}
+   <p id="msg" class="feedback" role="alert">${failure}</p></div>`)
+  return
+ }
  if(count()===3){
   show(`<div class="finish"><div class="tag">3 dari 3 stempel</div>
   <h1>Semua misi selesai</h1><p>Ketiga ruang sudah selesai. Kartu Refleksimu siap dibuka.</p>
@@ -126,10 +134,10 @@ function mission(i=s.room){
  const questions=r.soal.map(([q,opts],j)=>{
   const options=opts.map((v,k)=>`<label><input type="radio" name="q${j}" ${s.answers[i][j]===k?'checked':''} onchange="choose(${i},${j},${k})">${v}</label>`).join('')
   return `<fieldset ${done?'disabled':''}><legend>${j+1}. ${q}</legend>${options}
-  <small id="feedback${j}">${s.checked[i]?(correct(i,j)?'✓ Tepat':'Perbaiki pilihan ini.'):''}</small></fieldset>`
+  <small id="feedback${j}">${done?'✓ Tepat':''}</small></fieldset>`
  }).join('')
  show(`<div class="grid"><section><div class="tag">Misi ${i+1} dari 3 · ${count()} stempel</div>
- <h1>${r.judul}</h1><b>${r.nama}</b><p>Petunjuk ada di Info Karya. Kumpulkan satu stempel di setiap ruang untuk membuka Kartu Refleksi.</p>
+ <h1>${r.judul}</h1><b>${r.nama}</b><p>Petunjuk ada di Info Karya. Periksa pilihanmu dengan teliti. Satu jawaban salah mengakhiri seluruh misi. Kumpulkan satu stempel di setiap ruang untuk membuka Kartu Refleksi.</p>
  <div class="row rooms">${D.ruang.map((v,j)=>`<button class="${i===j?'selected':''}" onclick="mission(${j})">${s.done[j]?'✓ ':''}${v.nama}</button>`).join('')}</div></section>
  <section>${questions}<div class="feedback" id="msg" role="status">${done?'✓ Semua benar. Stempel ruang ini terkumpul.':''}</div>
  ${done?btn('Lanjut ke ruang berikutnya →','mission('+s.done.indexOf(false)+')',true):`<button id="submit" class="btn primary" onclick="check()" ${complete(i)?'':'disabled'}>Periksa Jawaban</button>`}
@@ -137,14 +145,14 @@ function mission(i=s.room){
 }
 function check(){
  const i=s.room
- if(s.done[i]||!complete(i))return
+ if(s.failed!==null||s.done[i]||!complete(i))return
  const wrong=D.ruang[i].soal.flatMap((q,j)=>correct(i,j)?[]:[j+1])
  s.checked[i]=true
- s.done[i]=wrong.length===0
+ if(wrong.length)s.failed=i
+ else s.done[i]=true
  save()
  mission(i)
  if(count()===3)return
- if(wrong.length)$('msg').textContent='Perbaiki nomor '+wrong.join(' dan ')+', lalu periksa lagi. Jawaban lain dan stempelmu tetap tersimpan.'
  $('msg').scrollIntoView({block:'center'})
 }
 function card(){
