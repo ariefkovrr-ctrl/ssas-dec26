@@ -1,9 +1,5 @@
-SSAS ART DISCOVERY
-
-Ekstrak ZIP lalu buka index.html di Chrome atau Safari terbaru. Untuk publikasi, unggah folder hasil ekstraksi ke hosting statis HTTPS tanpa proteksi pengunjung. Tidak perlu instalasi atau build. Buka qr.html dari situs aktif untuk mengunduh SVG atau mencetak tiket PDF. Uji URL di browser privat dan pindai cetak percobaan.
-
-Gambar, logo, rute, soal dan drama adalah ilustrasi. Edit materi.js untuk mengganti isi. Simpan rekaman MP3 atau video MP4 di samping index.html dan isi audio atau video dengan nama berkasnya. Narasi bawaan memakai suara perangkat dan melanjutkan dari awal bagian yang dijeda. Edit Denah_SSAS.png serta koordinat titik.js (atau regenerasi dengan denah.py) untuk denah akhir. Logo ada di index.html. Pertahankan tiga ruang. Kunci soal memakai indeks opsi mulai dari nol.
-
-Uji HP dengan memindai tiket, membuka Denah dan Info Karya, memutar serta menjeda suara. Jawab satu soal salah setelah semua terisi. Pastikan seluruh misi terkunci setelah muat ulang. Reset untuk pengunjung baru, lalu selesaikan ketiga misi dengan benar. Pindah menu dan muat ulang. Pastikan kartu terkunci hingga tiga stempel. Isi refleksi, simpan lewat cetak PDF, buka cerita, lalu reset. Progres lokal per peramban dan alamat situs. Kunci ada di kode klien, cocok untuk demonstrasi tanpa hadiah bernilai.
-
-Versi 2 memulai progres terpisah dari versi 1. Penanda adalah titik misi, tanpa GPS. Penukaran dilakukan manual. Uji logika dengan node uji.cjs.
+SSAS Art Discovery
+Ekstrak semua berkas dan buka index.html di peramban modern. Untuk publikasi, ganti seluruh berkas situs statis, termasuk index.html, lalu muat ulang. Buka qr.html di alamat HTTPS aktif untuk mencetak tiket.
+Materi contoh ada di materi.js. Isi audio dengan nama MP3 untuk memakai rekaman. Narasi bawaan memilih suara Indonesia jika tersedia, memakai tempo tenang, dan melanjutkan dari awal kalimat yang dijeda. Perubahan tempo berlaku mulai kalimat berikutnya.
+Jawaban salah dapat dikoreksi tanpa reset. Setelah tiga stempel, buka Misi lalu Buka Kartu Refleksi. Reset hanya untuk pengunjung baru. Progres lama dapat dipulihkan jika masih tersimpan di peramban dan alamat situs yang sama. Penukaran manual.
+Uji logika lokal dengan node uji.cjs. Denah ilustrasi dapat dibuat ulang dengan denah.py.

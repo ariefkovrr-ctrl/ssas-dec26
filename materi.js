@@ -1,10 +1,10 @@
-// Ganti versi jika kunci jawaban berubah. Indeks jawaban dimulai dari 0.
+// Indeks jawaban dimulai dari 0.
 const D={
- versi:'2', sampul:'galeri.jpg', foto:'karya.jpg', kartu:'detail.jpg',
+ sampul:'galeri.jpg', foto:'karya.jpg', kartu:'detail.jpg',
  karya:'Jejak Merah', audio:'', // isi dengan nama berkas MP3 untuk memakai rekaman
- teks:['Amati kontras garis merah dan tekstur gelap pada permukaan karya.',
- 'Ikuti sapuan dari kiri bawah ke kanan atas. Di bagian tengah, sapuan itu melebar.',
- 'Amati bidang gambar dengan tenang sebelum mengaitkan bentuk dengan benda nyata.'],
+ teks:['Perhatikan garis merah pada lukisan ini. Permukaan di sekitarnya gelap dan bertekstur.',
+ 'Ikuti arah sapuan kuas. Mulailah dari kiri bawah, lalu bergerak ke kanan atas. Di bagian tengah, sapuan kuas melebar.',
+ 'Amati dahulu bidang gambar dengan tenang. Tunda sejenak keinginan untuk mengaitkan bentuk dengan benda nyata.'],
  ruang:[
  {nama:'Ruang A',judul:'Menemukan kontras',soal:[
  ['Warna apa yang menonjol?',['Biru','Merah','Hijau'],1],

@@ -1,8 +1,28 @@
-const $=id=>document.getElementById(id), key='ssas-'+D.versi
-const fresh=()=>({answers:[[],[],[]],done:[false,false,false],failed:null,room:0,note:''})
+const $=id=>document.getElementById(id), key='ssas-discovery'
+const fresh=()=>({answers:[[],[],[]],done:[false,false,false],checked:[false,false,false],room:0,note:''})
 let s=fresh(), voice, paused=false
 function warn(){ $('warning').textContent='Penyimpanan tidak tersedia. Progres hanya bertahan selama halaman terbuka.' }
-try{s=JSON.parse(localStorage.getItem(key))||fresh()}catch{warn()}
+// Pulihkan progres pada alamat yang sama, termasuk sesi lama yang terkunci.
+function restore(raw){
+ const state=fresh()
+ if(!raw)return state
+ state.room=[0,1,2].includes(raw.room)?raw.room:0
+ state.note=typeof raw.note==='string'?raw.note.slice(0,500):''
+ D.ruang.forEach((r,i)=>{
+  state.answers[i]=r.soal.map((q,j)=>{
+   const k=raw.answers?.[i]?.[j]
+   return Number.isInteger(k)&&k>=0&&k<q[1].length?k:null
+  })
+  state.checked[i]=Boolean(raw.checked?.[i]||raw.done?.[i]||raw.failed===i)
+  state.done[i]=Boolean(raw.done?.[i])&&r.soal.every((q,j)=>q[2]===state.answers[i][j])
+ })
+ return state
+}
+try{
+ const old=Object.keys(localStorage).filter(k=>/^ssas-[0-9]+$/.test(k)).sort().pop()
+ s=restore(JSON.parse(localStorage.getItem(key)??(old?localStorage.getItem(old):null)))
+ save()
+}catch{warn()}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{warn()}}
 const count=()=>s.done.filter(Boolean).length
 const btn=(label,fn,primary=false,lock=false)=>`<button class="btn ${primary?'primary':''}" onclick="${fn}" ${lock?'disabled':''}>${label}</button>`
@@ -26,7 +46,7 @@ new ResizeObserver(()=>document.body.style.setProperty('--sheet',$('menu').offse
 $('reset').onclick=()=>{
  if(confirm('Hapus seluruh jawaban, stempel, dan refleksi di peramban ini?')){s=fresh();save();home()}
 }
-window.addEventListener('storage',e=>{if(e.key===key){s=JSON.parse(e.newValue)||fresh();home()}})
+window.addEventListener('storage',e=>{if(e.key===key){s=restore(JSON.parse(e.newValue));home()}})
 const places=[
  ...D.ruang.map((r,i)=>[r.nama,'Ruang pamer · Titik misi '+(i+1),r.judul]),
  ['Cinderamata (Art Shop)','Penukaran kartu','Tukarkan kartu tiga stempel di sini untuk mengambil gantungan kunci, stiker, dan voucher.'],
@@ -52,10 +72,12 @@ function art(){
  show(`<h1>Informasi Karya</h1><div class="grid"><img class="photo" src="${D.foto}" alt="${D.karya}"><section><small>Contoh karya</small><h2>${D.karya}</h2>
  <div class="tabs"><button class="active" onclick="tab(this,false)">Teks</button><button onclick="tab(this,true)">Audio</button></div>
  <div id="reading">${D.teks.map(t=>'<p>'+t+'</p>').join('')}</div>
- <div class="player"><b>Dengarkan audio</b>${D.audio?`<audio controls src="${D.audio}"></audio>`:'<button class="btn primary" id="play" onclick="speak()">▶ Putar narasi</button><small id="status">Narasi menggunakan suara perangkat.</small>'}</div>
+ <div class="player"><b>Dengarkan audio</b>${D.audio?`<audio controls src="${D.audio}"></audio>`:'<label>Tempo <select id="speed"><option value="0.85">Tenang</option><option value="0.72">Lebih lambat</option><option value="1">Normal</option></select></label><button class="btn primary" id="play" onclick="speak()">▶ Putar narasi</button><small id="status">Aktifkan suara Bahasa Indonesia di perangkat untuk pelafalan terbaik.</small>'}</div>
  </section></div>`)
 }
 function tab(el,a){el.parentNode.querySelector('.active').classList.remove('active');el.classList.add('active');$('reading').hidden=a}
+const narration=[D.karya+'.',...D.teks.flatMap(t=>(t.match(/[^.!?]+[.!?]*/g)||[t]))]
+window.speechSynthesis?.getVoices()
 let line=0
 function speak(){
  const synth=window.speechSynthesis
@@ -64,46 +86,69 @@ function speak(){
  if(!paused)line=0
  paused=false
  function next(){
- const u=voice=new SpeechSynthesisUtterance(D.teks[line]);u.lang='id-ID'
- $('status').textContent='Bagian '+(line+1)+' dari '+D.teks.length
+ const u=voice=new SpeechSynthesisUtterance(narration[line]);u.lang='id-ID'
+ const voices=synth.getVoices().filter(v=>/^(id|in)(-|_|$)/i.test(v.lang))
+ const speaker=voices.find(v=>/natural|premium|enhanced|neural/i.test(v.name))||voices[0]
+ if(speaker)u.voice=speaker
+ u.rate=Number($('speed').value);u.pitch=1;u.volume=1
+ $('status').textContent='Bagian '+(line+1)+' dari '+narration.length
  $('play').textContent='Ⅱ Jeda'
- u.onend=()=>{if(voice!==u)return;if(++line<D.teks.length)next();else{voice=null;$('play').textContent='▶ Putar ulang'}}
+ u.onend=()=>{if(voice!==u)return;if(++line<narration.length)next();else{voice=null;$('play').textContent='▶ Putar ulang'}}
  u.onerror=()=>{if(voice===u){voice=null;$('play').textContent='▶ Coba lagi';$('status').textContent='Periksa suara perangkat atau baca tab Teks.'}}
  synth.speak(u)
  }
  next()
 }
-const failure='Maaf, ada jawaban yang belum tepat. Misi berakhir di sini, tapi kamu masih bisa lanjut menjelajahi galeri.'
 const complete=i=>D.ruang[i].soal.every((q,j)=>Number.isInteger(s.answers[i][j]))
+const correct=(i,j)=>s.answers[i][j]===D.ruang[i].soal[j][2]
 function choose(i,j,k){
- if(s.failed!==null||s.done[i]||s.room!==i)return
- s.answers[i][j]=k;save()
+ if(s.done[i]||s.room!==i)return
+ s.answers[i][j]=k
+ save()
  $('submit').disabled=!complete(i)
+ if(s.checked[i]){
+  $('feedback'+j).textContent='Pilihan diubah. Periksa kembali.'
+  $('msg').textContent=''
+ }
 }
 function mission(i=s.room){
- const ended=s.failed!==null
- if(ended)i=s.failed
+ if(count()===3){
+  show(`<div class="finish"><div class="tag">3 dari 3 stempel</div>
+  <h1>Semua misi selesai</h1><p>Ketiga ruang sudah selesai. Kartu Refleksimu siap dibuka.</p>
+  <button type="button" id="openCard" class="btn primary">Buka Kartu Refleksi →</button>
+  ${D.ruang.map((r,j)=>`<p><span class="stamp">${j+1}</span> ${r.nama} ✓</p>`).join('')}</div>`)
+  $('openCard').addEventListener('click',card)
+  $('openCard').focus({preventScroll:true})
+  return
+ }
  s.room=i;save()
  const r=D.ruang[i],done=s.done[i]
- show(`<div class="grid"><section><div class="tag">Misi ${i+1} dari 3 · ${count()} stempel</div><h1>${r.judul}</h1>
- <b>${r.nama}</b>
- ${ended?'':`<p>Petunjuk ada di Info Karya. Isi semua soal sebelum memeriksa. Satu jawaban salah mengakhiri seluruh misi.</p>
- <div class="row rooms">${D.ruang.map((v,j)=>`<button class="${i===j?'selected':''}" onclick="mission(${j})">${s.done[j]?'✓ ':''}${v.nama}</button>`).join('')}</div>`}</section>
- <section>${r.soal.map(([q,opts],j)=>`<fieldset ${ended||done?'disabled':''}><legend>${j+1}. ${q}</legend>${opts.map((v,k)=>`<label><input type="radio" name="q${j}" ${s.answers[i][j]===k?'checked':''} onchange="choose(${i},${j},${k})">${v}</label>`).join('')}</fieldset>`).join('')}
- <div class="feedback" id="msg" role="status">${ended?failure:done?'✓ Semua benar. Stempel '+(i+1)+' terkumpul.':''}</div>
- ${ended?'':done?(count()<3?btn('Lanjut ke misi berikutnya →','mission('+s.done.indexOf(false)+')'):''):`<button id="submit" class="btn" onclick="check()" ${complete(i)?'':'disabled'}>Periksa Jawaban</button>`}
- ${ended?'':btn('Buka Kartu Refleksi →','card()',true,count()!==3)}</section></div>`)
+ const questions=r.soal.map(([q,opts],j)=>{
+  const options=opts.map((v,k)=>`<label><input type="radio" name="q${j}" ${s.answers[i][j]===k?'checked':''} onchange="choose(${i},${j},${k})">${v}</label>`).join('')
+  return `<fieldset ${done?'disabled':''}><legend>${j+1}. ${q}</legend>${options}
+  <small id="feedback${j}">${s.checked[i]?(correct(i,j)?'✓ Tepat':'Perbaiki pilihan ini.'):''}</small></fieldset>`
+ }).join('')
+ show(`<div class="grid"><section><div class="tag">Misi ${i+1} dari 3 · ${count()} stempel</div>
+ <h1>${r.judul}</h1><b>${r.nama}</b><p>Petunjuk ada di Info Karya. Kumpulkan satu stempel di setiap ruang untuk membuka Kartu Refleksi.</p>
+ <div class="row rooms">${D.ruang.map((v,j)=>`<button class="${i===j?'selected':''}" onclick="mission(${j})">${s.done[j]?'✓ ':''}${v.nama}</button>`).join('')}</div></section>
+ <section>${questions}<div class="feedback" id="msg" role="status">${done?'✓ Semua benar. Stempel ruang ini terkumpul.':''}</div>
+ ${done?btn('Lanjut ke ruang berikutnya →','mission('+s.done.indexOf(false)+')',true):`<button id="submit" class="btn primary" onclick="check()" ${complete(i)?'':'disabled'}>Periksa Jawaban</button>`}
+ <p class="hint">Kartu Refleksi terbuka setelah ${3-count()} stempel lagi.</p></section></div>`)
 }
 function check(){
  const i=s.room
- if(s.failed!==null||s.done[i]||!complete(i))return
- const wrong=D.ruang[i].soal.flatMap((q,j)=>s.answers[i][j]===q[2]?[]:[j+1])
- if(wrong.length)s.failed=i
- else s.done[i]=true
- mission(i);$('msg').scrollIntoView({block:'center'})
+ if(s.done[i]||!complete(i))return
+ const wrong=D.ruang[i].soal.flatMap((q,j)=>correct(i,j)?[]:[j+1])
+ s.checked[i]=true
+ s.done[i]=wrong.length===0
+ save()
+ mission(i)
+ if(count()===3)return
+ if(wrong.length)$('msg').textContent='Perbaiki nomor '+wrong.join(' dan ')+', lalu periksa lagi. Jawaban lain dan stempelmu tetap tersimpan.'
+ $('msg').scrollIntoView({block:'center'})
 }
 function card(){
- if(s.failed!==null||count()!==3)return mission()
+ if(count()!==3)return mission()
  show(`<h1>Kartu Refleksi</h1><div class="tag">3 Misi selesai</div><div class="grid"><article class="card">
  <img src="${D.kartu}" alt="Detail karya"><h2>${D.refleksi}</h2><label for="note">Apa yang paling kamu ingat?</label>
  <textarea id="note" rows="3" maxlength="500" placeholder="Tulis kesanmu di sini…"></textarea><p class="print" id="copy"></p>
@@ -113,12 +158,12 @@ function card(){
  $('note').oninput=e=>{$('copy').textContent=s.note=e.target.value;save()}
 }
 function story(i=0){
- if(s.failed!==null||count()!==3)return mission()
+ if(count()!==3)return mission()
  const [place,name,words]=D.adegan[i]
  show(`<div class="tag">Drama penutup</div><h1>${D.drama}</h1>${D.video?`<video controls playsinline src="${D.video}"></video>${btn("Akhiri cerita →","reward()",true)}`:`<div class="grid"><img class="photo" src="${i===1||i===2?D.foto:D.sampul}" alt=""><section><small>${i+1} / ${D.adegan.length} · ${place}</small><p class="scene">“${words}”</p><b>— ${name}</b>${i+1<D.adegan.length?btn('Lanjut →','story('+(i+1)+')',true):btn('Akhiri cerita →','reward()',true)}</section></div>`}`,i?'story('+(i-1)+')':'card()')
 }
 function reward(){
- if(s.failed!==null||count()!==3)return mission()
+ if(count()!==3)return mission()
  show(`<div class="tag">3 stempel · Cerita selesai</div><h1>Suvenir untukmu</h1>
  <div class="grid"><img class="photo" src="${D.sampul}" alt="Galeri"><section>
  <h2>Gantungan kunci & stiker</h2>
