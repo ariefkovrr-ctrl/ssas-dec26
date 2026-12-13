@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), key='ssas-discovery'
+const $=id=>document.getElementById(id), key='ssas-kunjungan'
 const fresh=()=>({answers:[[],[],[]],done:[false,false,false],checked:[false,false,false],failed:null,room:0,note:''})
 let s=fresh(), voice, paused=false
 function warn(){ $('warning').textContent='Penyimpanan tidak tersedia. Progres hanya bertahan selama halaman terbuka.' }
@@ -21,8 +21,7 @@ function restore(raw){
  return state
 }
 try{
- const old=Object.keys(localStorage).filter(k=>/^ssas-[0-9]+$/.test(k)).sort().pop()
- s=restore(JSON.parse(localStorage.getItem(key)??(old?localStorage.getItem(old):null)))
+ s=restore(JSON.parse(localStorage.getItem(key)))
  save()
 }catch{warn()}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{warn()}}
@@ -54,21 +53,30 @@ const places=[
  ['Cinderamata (Art Shop)','Penukaran kartu','Tukarkan kartu tiga stempel di sini untuk mengambil gantungan kunci, stiker, dan voucher.'],
  ['Kopi Selasar','Penggunaan voucher','Gunakan voucher dari Art Shop di Kopi Selasar.'],
  ['Pustaka Selasar','Rekomendasi · Opsional','Singgah untuk membaca koleksi literatur seni. Kunjungan ini tidak wajib.'],
- ['Bale Tonggoh','Area atas','Di bagian atas denah, melewati Rumah Bambu.'],
+ ['Bale Tonggoh','Area atas','Area luar di teras atas.'],
  ['Rumah Bambu','Area kiri','Di sisi kiri, di bawah Bale Tonggoh.'],
- ['Amphitheater','Area terbuka','Di tengah, di sebelah kiri tiga ruang pamer.'],
- ['Pendopo / Bale Handap','Area terbuka','Di bagian bawah-kiri, dekat Cinderamata.']
+ ['Amphitheater','Area terbuka','Area terbuka di sisi kiri jalur menuju Ruang B.'],
+ ['Pendopo / Bale Handap','Area terbuka','Area luar di teras bawah.']
 ]
-function mapPage(i=5, rooms=false){
- const [name,category,description]=places[i]
- show(`<div class="plan"><h1>Selasar Sunaryo<br>Art Space</h1>
- <div class="paper"><div class="switch"><button aria-pressed="${!rooms}" onclick="mapPage()">Denah</button><button aria-pressed="${rooms}" onclick="mapPage(0,true)">Ruang</button></div>
- <div class="grid"><div class="map"><img src="Denah_SSAS.png" alt="Denah ilustrasi. Rute putus-putus dari pintu masuk menuju tiga ruang pamer di tengah-kanan.">
- ${titik.map(([x,y,w,h],j)=>`<button aria-label="${places[j][0]}" aria-pressed="${j===i}" style="left:${x/4}%;top:${y/4.2}%;width:${w/4}%;height:${h/4.2}%" onclick="mapPage(${j},${rooms&&j<3})"></button>`).join('')}</div>
- <section><p class="hint">Ketuk lokasi · Garis putus-putus menunjukkan rute ilustrasi.</p>
- ${rooms?'<div class="row rooms">'+D.ruang.map((r,j)=>`<button class="${i===j?'selected':''}" onclick="mapPage(${j},true)">${r.nama}</button>`).join('')+'</div>':''}
- <article><div class="tag">${category}</div><h2>${name}</h2>${description}</article>
- <p class="hint">Taman Batu dan Mushola juga tersedia. Lokasinya belum ditandai pada denah contoh.</p></section></div></div></div>`)
+function mapPage(i=0,rooms=false){
+ const [name,category,desc]=places[i]
+ const level=j=>[6,7,8,9].includes(j)?'Area luar':'Lantai '+titik[j][0]
+ function floor(n){
+  const markers=titik.map(([level,x,y,w,h],j)=>level!==n?'':`<button data-place="${j}" aria-label="${places[j][0]}" aria-pressed="${j===i}" style="left:${(x+w/2)/4}%;top:${(y+h/2)/2.74}%;width:${w/4}%;height:${h/2.74}%" onclick="selectPlace(${j})"></button>`).join('')
+  return `<div class="level"><h2>Lantai ${n}<small>${n===2?'Atas · Pintu masuk':'Bawah · Fasilitas'}</small></h2><div class="map"><img src="lantai-${n}.svg" alt="${n===2?'Dari pintu masuk, ikuti garis menuju Ruang A lalu turun.':'Dari tangga, ikuti jalur ke Ruang B dan Ruang Sayap.'}">${markers}</div></div>`
+ }
+ show(`<div class="plan"><h1>Denah Selasar</h1><div class="paper">
+ <div class="switch"><button aria-pressed="${!rooms}" onclick="mapPage(${i})">Denah</button><button aria-pressed="${rooms}" onclick="mapPage(${i<3?i:0},true)">Ruang</button></div>
+ <div class="atlas"><div>${rooms?D.ruang.map((r,j)=>`<button data-place="${j}" class="roomPick" aria-pressed="${i===j}" onclick="selectPlace(${j})"><span class="stamp">${j+1}</span><span>${r.nama}<small>${level(j)} · ${r.judul}</small></span></button>`).join(''):floor(2)+'<div class="stairs">↓ Tangga penghubung ↑</div>'+floor(1)}</div>
+ <section class="description"><article id="place" aria-live="polite"><div class="tag">${level(i)} · ${category}</div><h2>${name}</h2>${desc}</article>
+ <p>Mulai di Ruang A, lalu turun menuju Ruang B dan Ruang Sayap. Pustaka Selasar bisa dikunjungi setelahnya jika kamu berminat.</p>
+ <small>Denah ilustrasi, tanpa skala. Garis putus-putus menunjukkan rute misi. Ikuti petunjuk di lokasi untuk akses teras luar, Taman Batu, dan musala.</small></section></div></div></div>`)
+}
+function selectPlace(j){
+ document.querySelectorAll('[data-place]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.place===j)))
+ const [name,category,desc]=places[j]
+ $('place').innerHTML=`<div class="tag">${[6,7,8,9].includes(j)?'Area luar':'Lantai '+titik[j][0]} · ${category}</div><h2>${name}</h2>${desc}`
+ $('place').scrollIntoView({block:'nearest'})
 }
 function art(){
  show(`<h1>Informasi Karya</h1><div class="grid"><img class="photo" src="${D.foto}" alt="${D.karya}"><section><small>Contoh karya</small><h2>${D.karya}</h2>
@@ -132,12 +140,12 @@ function mission(i=s.room){
  s.room=i;save()
  const r=D.ruang[i],done=s.done[i]
  const questions=r.soal.map(([q,opts],j)=>{
-  const options=opts.map((v,k)=>`<label><input type="radio" name="q${j}" ${s.answers[i][j]===k?'checked':''} onchange="choose(${i},${j},${k})">${v}</label>`).join('')
-  return `<fieldset ${done?'disabled':''}><legend>${j+1}. ${q}</legend>${options}
+  const options=opts.map((v,k)=>`<label><input type="radio" name="q${j}" ${s.answers[i][j]===k?'checked':''} onchange="choose(${i},${j},${k})"><span>${String.fromCharCode(65+k)}. ${v}</span></label>`).join('')
+  return `<fieldset ${done?'disabled':''}><legend><small class="kind">${j===0?'01 · Seni':'02 · Pengamatan umum'}</small>${q}</legend>${j===0?'<img class="example" src="'+D.foto+'" alt="Lukisan contoh Jejak Merah">':''}${options}
   <small id="feedback${j}">${done?'✓ Tepat':''}</small></fieldset>`
  }).join('')
  show(`<div class="grid"><section><div class="tag">Misi ${i+1} dari 3 · ${count()} stempel</div>
- <h1>${r.judul}</h1><b>${r.nama}</b><p>Petunjuk ada di Info Karya. Periksa pilihanmu dengan teliti. Satu jawaban salah mengakhiri seluruh misi. Kumpulkan satu stempel di setiap ruang untuk membuka Kartu Refleksi.</p>
+ <h1>${r.judul}</h1><b>${r.nama} · Lantai ${i===0?2:1}</b><p>Amati lukisan pada soal pertama dan ruangan di sekitarmu untuk soal kedua. Satu jawaban salah mengakhiri seluruh misi. Kumpulkan satu stempel di setiap ruang untuk membuka Kartu Refleksi.</p>
  <div class="row rooms">${D.ruang.map((v,j)=>`<button class="${i===j?'selected':''}" onclick="mission(${j})">${s.done[j]?'✓ ':''}${v.nama}</button>`).join('')}</div></section>
  <section>${questions}<div class="feedback" id="msg" role="status">${done?'✓ Semua benar. Stempel ruang ini terkumpul.':''}</div>
  ${done?btn('Lanjut ke ruang berikutnya →','mission('+s.done.indexOf(false)+')',true):`<button id="submit" class="btn primary" onclick="check()" ${complete(i)?'':'disabled'}>Periksa Jawaban</button>`}

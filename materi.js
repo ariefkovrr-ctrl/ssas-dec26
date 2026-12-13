@@ -6,15 +6,15 @@ const D={
  'Ikuti arah sapuan kuas. Mulailah dari kiri bawah, lalu bergerak ke kanan atas. Di bagian tengah, sapuan kuas melebar.',
  'Amati dahulu bidang gambar dengan tenang. Tunda sejenak keinginan untuk mengaitkan bentuk dengan benda nyata.'],
  ruang:[
- {nama:'Ruang A',judul:'Menemukan kontras',soal:[
- ['Warna apa yang menonjol?',['Biru','Merah','Hijau'],1],
- ['Bagaimana permukaan di sekitar garis itu?',['Gelap dan bertekstur','Putih dan rata','Bening'],0]]},
- {nama:'Ruang B',judul:'Mengikuti sapuan',soal:[
- ['Ke mana arah sapuan dari kiri bawah?',['Kiri atas','Kanan bawah','Kanan atas'],2],
- ['Apa yang terjadi di bagian tengah?',['Sapuan melebar','Sapuan hilang','Warna menjadi biru'],0]]},
- {nama:'Ruang Sayap',judul:'Melihat dengan hening',soal:[
- ['Apa yang disarankan untuk dilakukan terlebih dahulu?',['Membaca harga','Menentukan objek dari judul','Mengamati bidang gambar dengan tenang'],2],
- ['Kebiasaan apa yang disarankan untuk ditunda?',['Mengaitkan bentuk dengan benda nyata','Memperhatikan komposisi','Melihat bidang dan warna'],0]]}],
+ {nama:'Ruang A',judul:'Mengenali objek',soal:[
+ ['Warna apa yang paling menonjol pada sapuan di lukisan ini?',['Biru','Merah','Hijau'],1],
+ ['Apa yang digunakan untuk memajang karya seni di dinding Ruang A?',['Rak buku','Bingkai atau panel pajangan','Lemari kaca','Meja display'],1]]},
+ {nama:'Ruang B',judul:'Mengamati bentuk karya',soal:[
+ ['Ke mana arah sapuan merah jika diikuti dari kiri bawah?',['Kiri atas','Kanan bawah','Kanan atas'],2],
+ ['Di mana pengunjung dapat menemukan karya yang dipajang di Ruang B?',['Di dinding ruangan','Di atas meja','Di lantai ruangan','Di luar area pameran'],0]]},
+ {nama:'Ruang Sayap',judul:'Mengenali elemen ruangan',soal:[
+ ['Bagaimana tekstur permukaan gelap di sekitar garis merah pada lukisan?',['Licin seperti kaca','Halus dan rata','Kasar dan berlapis'],2],
+ ['Apa sumber cahaya alami yang terdapat di Ruang Sayap?',['Lampu gantung','Jendela','Lampu meja','Lampu sorot'],1]]}],
  refleksi:'Jejak di Selasar', drama:'Sebelum pulang', video:'',
  adegan:[
  ['Di pintu keluar','Nara','Aku mau kembali sebentar. Tadi aku cuma melihat garis merah.'],

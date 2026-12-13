@@ -1,5 +1,6 @@
-SSAS Art Discovery
-Ekstrak semua berkas dan buka index.html di peramban modern. Untuk publikasi, ganti seluruh berkas situs statis, termasuk index.html, lalu muat ulang. Buka qr.html di alamat HTTPS aktif untuk mencetak tiket.
-Materi contoh ada di materi.js. Isi audio dengan nama MP3 untuk memakai rekaman. Narasi bawaan memilih suara Indonesia jika tersedia, memakai tempo tenang, dan melanjutkan dari awal kalimat yang dijeda. Perubahan tempo berlaku mulai kalimat berikutnya.
-Setelah pemeriksaan, satu jawaban salah mengakhiri seluruh misi. Hanya ruang dengan semua jawaban benar yang mendapat stempel. Denah dan Info Karya tetap terbuka. Setelah tiga stempel, buka Misi lalu Buka Kartu Refleksi. Reset hanya untuk pengunjung baru. Progres lama dapat dipulihkan jika masih tersimpan di peramban dan alamat situs yang sama. Penukaran manual.
-Uji logika lokal dengan node uji.cjs. Denah ilustrasi dapat dibuat ulang dengan denah.py.
+SSAS ART DISCOVERY
+Buka index.html atau unggah seluruh berkas web ke hosting HTTPS. Buka qr.html untuk tiket. Ganti materi contoh di materi.js, judul pameran di index.html dan gambar denah di lantai-1.svg serta lantai-2.svg. Titik interaktif mengikuti titik.js. Jalankan node uji.cjs untuk pengujian logika.
+Progres baru disimpan terpisah karena soal berubah. Untuk pengunjung berikutnya gunakan Reset progres.
+Kunci seni dan umum secara berurutan adalah B/B untuk Ruang A, C/A untuk Ruang B dan C/B untuk Ruang Sayap.
+Denah adalah skema orientasi dua lantai massa utama. Nomor lantai memakai konvensi atas 2 dan bawah 1. Posisi tangga, fasilitas dan area luar perlu dicocokkan dengan denah resmi sebelum dipakai sebagai panduan di lokasi.
+Acuan pembagian lantai https://www.researchgate.net/publication/401117930_PENERAPAN_TATA_RUANG_DALAM_GALERI_SELASAR_SUNARYO_ART_SPACE
